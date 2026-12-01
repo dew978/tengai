@@ -1,4 +1,4 @@
-// Builds the single-file, offline index.html from src/index.template.html + src/questions.js + art/*.webp + fonts/*.woff + audio/*.mp3
+// Builds the single-file, offline index.html from src/index.template.html + src/questions.js + src/formats.js + art/*.webp + fonts/*.woff + audio/*.mp3
 // Usage: node tools/build.js
 const fs=require('fs'),path=require('path');
 const usedChars=require('./chars');
@@ -18,7 +18,8 @@ const missing=[...usedChars(root)].filter(c=>!have.has(c));
 if(missing.length)console.warn(`! 글꼴에 없는 글자 ${missing.length}개: ${missing.join('')} → node tools/subset-fonts.js 를 실행하세요.`);
 let html=fs.readFileSync(path.join(root,'src','index.template.html'),'utf8');
 const questions=fs.readFileSync(path.join(root,'src','questions.js'),'utf8');
-html=html.replace('__QUESTIONS__',()=>questions)
+const formats=fs.readFileSync(path.join(root,'src','formats.js'),'utf8');
+html=html.replace('__QUESTIONS__',()=>questions).replace('__FORMATS__',()=>formats)
   .replace('__COMBAT_IMAGES__',()=>JSON.stringify(images))
   .replace('__AUDIO__',()=>JSON.stringify(audio))
   .replace('__TITLE_IMAGE__',()=>uri('title.webp'))

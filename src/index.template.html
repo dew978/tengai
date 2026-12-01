@@ -105,8 +105,31 @@ kbd{display:inline-block;margin-left:6px;padding:0 4px;border:1px solid currentC
 .qhint{font-size:13px!important;opacity:.75;text-align:center}
 .qo.right{background:linear-gradient(180deg,#1f7a45,#0c3a20);border-color:#7dff9a}
 .qo.wrong{background:linear-gradient(180deg,#7a1f2a,#3a0c12);border-color:#ff8a8a}
-.qo:disabled{cursor:default}
+.qo:disabled{cursor:default}.qo.right:disabled,.qo.wrong:disabled{opacity:1}
 .qfb{min-height:1.5em}
+.qunit{margin-left:8px;font-size:12px;opacity:.7}
+.haspic .qbody{display:grid;grid-template-columns:minmax(150px,36%) 1fr;gap:12px;align-items:center}
+.qpic svg{display:block;width:100%;height:auto;max-height:38vh}
+.qsay{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:15px}
+.qsay .mb{display:inline-flex;align-items:center;gap:8px}
+.qnum{display:grid;grid-template-columns:minmax(120px,1fr) minmax(200px,1.5fr);gap:12px;align-items:center}
+.haspic .qnum{grid-template-columns:1fr;gap:8px}
+.qin{display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:52px;padding:8px 12px;border:2px solid #c49e63;border-radius:6px;background:#0b1020;color:#fff;font:700 26px/1.3 "Sasin Body",serif;font-variant-numeric:tabular-nums}
+.qin output{min-width:2ch;min-height:1.3em;border-bottom:2px solid #f5c54288}.qin span{font-size:17px;opacity:.85}
+.qin.right{border-color:#7dff9a;background:#0c3a20}.qin.wrong{border-color:#ff8a8a;background:#3a0c12}
+.qpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qpad .mb{min-height:44px;padding:4px;font-size:18px}
+.qpad .mb[data-n="0"]{grid-column:1/4}
+.quiz.done .qpad{display:none}
+.qord .qn,.qpair .qn{min-width:20px}
+.qpair{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.qo.cur{outline:3px solid #9af8ff;outline-offset:1px}
+.units{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 2px;max-height:48vh;overflow:auto;padding:2px}
+.units .chip{min-height:44px;font-size:15px}
+.units .chip small{opacity:.75;font-weight:400}
+.wr{margin-left:8px;padding:0 7px;border-radius:9px;background:#8a1c1c;color:#fff;font-size:12px}
+.mb.small{min-height:44px;font-size:14px;padding:6px 12px}
+.due{color:#ffd25a}
 .pan [hidden]{display:none!important}
 .qfb .ok{color:#7dff9a}.qfb .ng{color:#ff9a8a}
 .qfb small{opacity:.85}
@@ -119,7 +142,7 @@ kbd{display:inline-block;margin-left:6px;padding:0 4px;border:1px solid currentC
 .stab .n small{opacity:.6;font-weight:400}
 .stab .tot{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.18);padding-top:6px;text-align:center;font-size:16px}
 .note{font-size:13px!important;opacity:.85}
-@media (max-height:420px){.qq{margin:4px 2px!important}.qopts{gap:5px}.qo{min-height:38px;padding:4px 10px}}
+@media (max-height:420px){.qpad{gap:4px}.qpad .mb{min-height:34px;font-size:16px}.haspic .qhint{display:none}.haspic .qnum{gap:5px}.qin{min-height:40px;padding:3px 10px;font-size:22px}.qpic svg{max-height:34vh}.qq{margin:4px 2px!important}.qopts{gap:5px}.qo{min-height:38px;padding:4px 10px}}
 #rot{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid #806c52;border-radius:3px;background:#111a30;color:#e7d5b3;font:700 13px "Sasin Body","Sasin Hanja",serif;display:none;pointer-events:none}
 @media (orientation:portrait){
   body{background:radial-gradient(ellipse at center,#23314a,#0d1224 70%)}
@@ -847,19 +870,21 @@ const LINES=[
 const DIF=[{n:'쉬움',hp:.75,bs:.8,fr:1.35,lives:5,ramp:0},{n:'보통',hp:1.2,bs:1.12,fr:.82,lives:4,ramp:.07},{n:'어려움',hp:1.55,bs:1.32,fr:.6,lives:3,ramp:.1}];
 function stageDm(n){const d=DIF[G.dif],k=1+n*d.ramp;return {...d,hp:d.hp*k,bs:d.bs*(1+n*d.ramp*.6),fr:d.fr/k};}
 
+__FORMATS__
 /* ================= 복습 문제 ================= */
 const SUBJ=['수학','국어','사회','과학','영어'];
 const SUBJ_COLOR={'수학':'#ffd25a','국어':'#ff9a8a','사회':'#8fd0ff','과학':'#8affc0','영어':'#d6a8ff'};
 const GRADES=[{g:5,n:'5학년'},{g:6,n:'6학년'},{g:0,n:'5·6학년'}];
-const QS={grade:0,subj:SUBJ.slice()};
+const QS={grade:0,subj:SUBJ.slice(),off:[]};   // off: 빼 둔 단원 id
 try{const v=JSON.parse(localStorage.getItem('ssb_quiz')||'null');
   if(v&&[0,5,6].includes(v.grade))QS.grade=v.grade;
-  if(v&&Array.isArray(v.subj)){const s=SUBJ.filter(x=>v.subj.includes(x));if(s.length)QS.subj=s;}}catch(e){}
+  if(v&&Array.isArray(v.subj)){const s=SUBJ.filter(x=>v.subj.includes(x));if(s.length)QS.subj=s;}
+  if(v&&Array.isArray(v.off))QS.off=v.off.filter(x=>UNITS.some(u=>u.id===x));}catch(e){}
 function saveQS(){try{localStorage.setItem('ssb_quiz',JSON.stringify(QS));}catch(e){}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a/gcd(a,b)*b;
 // 분수 표기: 기약분수로, 가분수는 대분수(예: 1 1/2)로
-function fr(n,d){const g=gcd(Math.abs(n),Math.abs(d));n/=g;d/=g;if(d===1)return String(n);if(n>d)return Math.floor(n/d)+' '+(n%d)+'/'+d;return n+'/'+d;}
+function fra(n,d){const g=gcd(Math.abs(n),Math.abs(d));n/=g;d/=g;if(d===1)return String(n);if(n>d)return Math.floor(n/d)+' '+(n%d)+'/'+d;return n+'/'+d;}
 // 소수 표기: v/sc 를 끝자리 0 없이
 function dc(v,sc=100){const ip=Math.floor(v/sc),fp=String(v%sc).padStart(String(sc).length-1,'0').replace(/0+$/,'');return ip+(fp?'.'+fp:'');}
 const num=n=>n.toLocaleString('ko-KR');
@@ -885,8 +910,8 @@ const QGEN={5:[
  ()=>{const[n,d]=pf(),k=ri(2,6);return Q(`기약분수로 나타내기: ${n*k}/${d*k}`,`${n}/${d}`,wr(`${n}/${d}`,[`${d}/${n}`,`${n+1}/${d+1}`,`${n}/${d+1}`,`${n*2}/${d*3}`]),`분모와 분자를 ${k}로 나누어요.`);},
  ()=>{const D=[2,3,4,5,6,8,9,10,12];for(;;){const d1=pick(D),d2=pick(D);if(d1==d2)continue;const n1=ri(1,d1-1),n2=ri(1,d2-1);
    if(gcd(n1,d1)!=1||gcd(n2,d2)!=1)continue;const L=lcm(d1,d2),x=n1*L/d1,y=n2*L/d2;
-   if(R()<.5){if(x<=y)continue;const A=fr(x-y,L);return Q(`${n1}/${d1} − ${n2}/${d2} = ?`,A,wr(A,[fr(x-y+1,L),fr(x-y,L*2),fr(Math.abs(n1-n2)||1,Math.abs(d1-d2)),fr(x-y+2,L)]),`통분하면 ${x}/${L} − ${y}/${L}`);}
-   const A=fr(x+y,L);return Q(`${n1}/${d1} + ${n2}/${d2} = ?`,A,wr(A,[fr(n1+n2,d1+d2),fr(x+y+1,L),fr(x+y,L*2),fr(n1*n2,d1*d2)]),`통분하면 ${x}/${L} + ${y}/${L}`);}},
+   if(R()<.5){if(x<=y)continue;const A=fra(x-y,L);return Q(`${n1}/${d1} − ${n2}/${d2} = ?`,A,wr(A,[fra(x-y+1,L),fra(x-y,L*2),fra(Math.abs(n1-n2)||1,Math.abs(d1-d2)),fra(x-y+2,L)]),`통분하면 ${x}/${L} − ${y}/${L}`);}
+   const A=fra(x+y,L);return Q(`${n1}/${d1} + ${n2}/${d2} = ?`,A,wr(A,[fra(n1+n2,d1+d2),fra(x+y+1,L),fra(x+y,L*2),fra(n1*n2,d1*d2)]),`통분하면 ${x}/${L} + ${y}/${L}`);}},
  ()=>{const k=ri(0,4),a=ri(3,15);let h=ri(3,12),q,v,w,e;const u=x=>x+' cm²';
    if(k==4){if(a*h%2)h++;return Q(`두 대각선이 ${a} cm, ${h} cm인 마름모의 넓이는?`,u(a*h/2),wr(a*h/2,[a*h,a+h,2*(a+h)],u),'마름모의 넓이 = 한 대각선 × 다른 대각선 ÷ 2');}
    if(k==0){v=a*h;q=`가로 ${a} cm, 세로 ${h} cm인 직사각형의 넓이는?`;w=[2*(a+h),a+h,v*2];e='직사각형의 넓이 = 가로 × 세로';}
@@ -896,8 +921,8 @@ const QGEN={5:[
    return Q(q,u(v),wr(v,w,u),e);},
  ()=>{const n=ri(3,8),s=ri(2,12),nm={3:'정삼각형',4:'정사각형',5:'정오각형',6:'정육각형',7:'정칠각형',8:'정팔각형'}[n],v=n*s,u=x=>x+' cm';
    return Q(`한 변이 ${s} cm인 ${nm}의 둘레는?`,u(v),wr(v,[(n-1)*s,(n+1)*s,s*4,n+s],u),`둘레 = 한 변의 길이 × ${n}`);},
- ()=>{const[n,d]=pf(),k=ri(2,9),A=fr(n*k,d);return Q(`${n}/${d} × ${k} = ?`,A,wr(A,[fr(n,d*k),fr(n+k,d),fr(n*k+1,d),fr(n*k,d+k)]),'분자에 자연수를 곱한 뒤 약분해요.');},
- ()=>{const[a,b]=pf(),[c,d]=pf(),A=fr(a*c,b*d);return Q(`${a}/${b} × ${c}/${d} = ?`,A,wr(A,[fr(a*d,b*c),fr(a+c,b+d),fr(a*c,b+d),fr(a*c+1,b*d),fr(a*c,b*d*2),fr(a*c+2,b*d),fr(a+c,b*d)]),'분자는 분자끼리, 분모는 분모끼리 곱해요.');},
+ ()=>{const[n,d]=pf(),k=ri(2,9),A=fra(n*k,d);return Q(`${n}/${d} × ${k} = ?`,A,wr(A,[fra(n,d*k),fra(n+k,d),fra(n*k+1,d),fra(n*k,d+k)]),'분자에 자연수를 곱한 뒤 약분해요.');},
+ ()=>{const[a,b]=pf(),[c,d]=pf(),A=fra(a*c,b*d);return Q(`${a}/${b} × ${c}/${d} = ?`,A,wr(A,[fra(a*d,b*c),fra(a+c,b+d),fra(a*c,b+d),fra(a*c+1,b*d),fra(a*c,b*d*2),fra(a*c+2,b*d),fra(a+c,b*d)]),'분자는 분자끼리, 분모는 분모끼리 곱해요.');},
  ()=>{const a=ri(2,29);if(R()<.5){const k=ri(2,9),v=a*k,A=dc(v,10);return Q(`${dc(a,10)} × ${k} = ?`,A,wr(A,[dc(v,100),String(v),dc(v+10,10),dc(v+1,10)]),'자연수의 곱셈처럼 계산한 뒤 소수점을 찍어요.');}
    const m=ri(2,9),v=a*m,A=dc(v,100);return Q(`${dc(a,10)} × ${dc(m,10)} = ?`,A,wr(A,[dc(v,10),dc(v,1000),dc(v+10,100),dc(v+100,100)]),'곱하는 두 수의 소수점 아래 자리 수를 더한 만큼 소수점을 옮겨요.');},
  ()=>{for(;;){const n=ri(3,5),avg=ri(20,90),xs=[];for(let i=0;i<n-1;i++)xs.push(avg+ri(-15,15));const last=avg*n-xs.reduce((s,x)=>s+x,0);if(last<1||last>100)continue;xs.push(last);
@@ -930,8 +955,8 @@ const QGEN={5:[
  ()=>{const c=pick([['주사위를 한 번 굴려 짝수가 나올 가능성은?','1/2'],['주사위를 한 번 굴려 7이 나올 가능성은?','0'],['주사위를 한 번 굴려 6 이하가 나올 가능성은?','1'],['동전을 한 번 던져 그림 면이 나올 가능성은?','1/2'],['빨간 공만 든 주머니에서 빨간 공을 꺼낼 가능성은?','1'],['빨간 공만 든 주머니에서 파란 공을 꺼낼 가능성은?','0'],['흰 공 2개, 검은 공 2개에서 흰 공을 꺼낼 가능성은?','1/2']]);
    return Q(c[0],c[1],['0','1/2','1','1/4'].filter(x=>x!==c[1]),'불가능하다 0 · 반반이다 1/2 · 확실하다 1');},
 ],6:[
- ()=>{let n,d;do{d=ri(2,9);n=ri(1,9);}while(gcd(n,d)!=1);const k=ri(2,6),A=fr(n,d*k);return Q(`${n}/${d} ÷ ${k} = ?`,A,wr(A,[fr(n*k,d),fr(n,d+k),fr(n+k,d*k),fr(k,n*d),fr(n,d*(k+1)),fr(n*2,d*k),fr(n,d*k*2)]),`${n}/${d} × 1/${k} 로 바꾸어 계산해요.`);},
- ()=>{const[a,b]=pf(),[c,d]=pf(),A=fr(a*d,b*c);return Q(`${a}/${b} ÷ ${c}/${d} = ?`,A,wr(A,[fr(a*c,b*d),fr(b*c,a*d),fr(a*d+1,b*c),fr(a+d,b+c),fr(a*d,b*c*2),fr(a*d*2,b*c),fr(a*c+1,b*d)]),`나누는 분수의 분모와 분자를 바꾸어 곱해요: ${a}/${b} × ${d}/${c}`);},
+ ()=>{let n,d;do{d=ri(2,9);n=ri(1,9);}while(gcd(n,d)!=1);const k=ri(2,6),A=fra(n,d*k);return Q(`${n}/${d} ÷ ${k} = ?`,A,wr(A,[fra(n*k,d),fra(n,d+k),fra(n+k,d*k),fra(k,n*d),fra(n,d*(k+1)),fra(n*2,d*k),fra(n,d*k*2)]),`${n}/${d} × 1/${k} 로 바꾸어 계산해요.`);},
+ ()=>{const[a,b]=pf(),[c,d]=pf(),A=fra(a*d,b*c);return Q(`${a}/${b} ÷ ${c}/${d} = ?`,A,wr(A,[fra(a*c,b*d),fra(b*c,a*d),fra(a*d+1,b*c),fra(a+d,b+c),fra(a*d,b*c*2),fra(a*d*2,b*c),fra(a*c+1,b*d)]),`나누는 분수의 분모와 분자를 바꾸어 곱해요: ${a}/${b} × ${d}/${c}`);},
  ()=>{const k=ri(2,9),q=ri(11,99),A=dc(q,10);return Q(`${dc(q*k,10)} ÷ ${k} = ?`,A,wr(A,[dc(q,100),String(q),dc(q+1,10),dc(q+10,10)]),'자연수의 나눗셈처럼 계산하고 몫의 소수점은 나뉠 수의 소수점 위치에 맞춰요.');},
  ()=>{const m=ri(2,9),v=ri(2,12);return Q(`${dc(v*m,10)} ÷ ${dc(m,10)} = ?`,String(v),wr(String(v),[String(v*10),dc(v,10),String(v+1),String(v*100)]),'나누는 수와 나뉠 수에 똑같이 10을 곱해 자연수의 나눗셈으로 바꿔요.');},
  ()=>{const[n,d]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[9,10],[1,20],[3,20],[1,25],[3,25]]),p=n*100/d;
@@ -950,8 +975,8 @@ const QGEN={5:[
    return Q(`${nm}${pyr?'각뿔':'각기둥'}의 ${['꼭짓점','모서리','면'][what]}의 수는?`,u(v),wr(v,[...vals,n,3*n,2*n,n+2,n+1],u),pyr?'□각뿔: 꼭짓점 □+1, 모서리 □×2, 면 □+1':'□각기둥: 꼭짓점 □×2, 모서리 □×3, 면 □+2');},
 
  // [6수01-10] (자연수)÷(자연수)의 몫을 분수로
- ()=>{let a,b;do{a=ri(1,9);b=ri(2,9);}while(a==b||a%b==0);const A=fr(a,b);
-   return Q(`${a} ÷ ${b}의 몫을 분수로 나타내면?`,A,wr(A,[fr(b,a),fr(a+1,b),fr(a,b+1),fr(a*2,b),fr(a,b*2)]),`${a} ÷ ${b} = ${a}/${b}`);},
+ ()=>{let a,b;do{a=ri(1,9);b=ri(2,9);}while(a==b||a%b==0);const A=fra(a,b);
+   return Q(`${a} ÷ ${b}의 몫을 분수로 나타내면?`,A,wr(A,[fra(b,a),fra(a+1,b),fra(a,b+1),fra(a*2,b),fra(a,b*2)]),`${a} ÷ ${b} = ${a}/${b}`);},
  // [6수01-14] (자연수)÷(자연수)의 몫을 소수로
  ()=>{const b=pick([2,4,5,8,20,25]);let a;do{a=ri(1,30);}while(a%b==0);const v=a*1000/b,A=dc(v,1000);
    return Q(`${a} ÷ ${b}의 몫을 소수로 나타내면?`,A,wr(A,[dc(v,100),dc(v,10000),dc(v+100,1000),dc(v+10,1000),a+'.'+b]),'나누어떨어지지 않으면 0을 붙여 계속 나누어요.');},
@@ -962,7 +987,7 @@ const QGEN={5:[
  ()=>{let a,b;do{a=ri(1,9);b=ri(1,9);}while(a==b||a+b<5);const t=ri(0,2);
    if(t==0)return Q(`비 ${a} : ${b}에서 기준량은?`,String(b),wr(String(b),[String(a),String(a+b),String(a*b),String(b+1),String(Math.abs(a-b)),String(b*2)]),`기준량은 뒤의 수, 비교하는 양은 앞의 수예요.`);
    if(t==1)return Q(`비 ${a} : ${b}에서 비교하는 양은?`,String(a),wr(String(a),[String(b),String(a+b),String(a*b),String(a+1),String(Math.abs(a-b)),String(a*2)]),`비교하는 양은 앞의 수, 기준량은 뒤의 수예요.`);
-   const A=fr(a,b);return Q(`비 ${a} : ${b}의 비율을 분수로 나타내면?`,A,wr(A,[fr(b,a),fr(a,a+b),fr(b,a+b),fr(a+1,b)]),`비율 = 비교하는 양 ÷ 기준량 = ${a}/${b}`);},
+   const A=fra(a,b);return Q(`비 ${a} : ${b}의 비율을 분수로 나타내면?`,A,wr(A,[fra(b,a),fra(a,a+b),fra(b,a+b),fra(a+1,b)]),`비율 = 비교하는 양 ÷ 기준량 = ${a}/${b}`);},
  // [6수04-02] 원그래프·띠그래프 해석
  ()=>{for(;;){const T=pick([40,80,120,200,300,400,500]),p=pick([10,15,20,25,30,40,45,50,60,75]);if(T*p%100)continue;const v=T*p/100,u=x=>x+'명';
    return Q(`전체 ${T}명을 나타낸 원그래프에서 ${p}%인 항목은 몇 명?`,u(v),wr(v,[p,T-v,v*2,v+10],u),`${T} × ${p}/100 = ${v}`);}},
@@ -970,44 +995,80 @@ const QGEN={5:[
  ()=>{const k=ri(2,9);if(R()<.5){const A=num(k*1000000)+' cm³';return Q(`${k} m³ = □ cm³`,A,wr(A,[num(k*1000)+' cm³',num(k*10000)+' cm³',num(k*100000)+' cm³']),'1 m³ = 1000000 cm³');}
    return Q(`${num(k*1000000)} cm³ = □ m³`,k+' m³',wr(k+' m³',[k*10+' m³',k*100+' m³',k*1000+' m³']),'1000000 cm³ = 1 m³');},
 ]};
-// 문제 덱: 과목을 돌아가며 내고, 틀린 문제는 조금 뒤에 다시 낸다.
-const QZ={decks:{},order:[],si:0,count:0,log:[],retry:[]};
+/* 문제 모음(SRC): 4지선다 은행·수학 생성기·새 형식 문제를 한 목록으로 묶는다.
+   k 고유 열쇠(오답 기록에 씀), s 과목, g 학년(0=공통), u 단원 id, sp 새 형식인지, make() 문제 하나 만들기.
+   문제 종류 t: c 4지선다, n 숫자 입력, o 순서 맞추기, m 짝짓기. p는 그림, say는 읽어 줄 영어. */
+const UNIT=Object.fromEntries(UNITS.map(u=>[u.id,u]));
+const SRC=[];
+for(const q of QBANK){const u=unitOfCode(q[8]);SRC.push({k:'f:'+q[0]+':'+q[2],s:q[0],g:q[1],u,make:()=>numKind({t:'c',q:q[2],a:q[3],w:[q[4],q[5],q[6]],e:q[7]||''},q[0])});}
+for(const g of [5,6])QGEN[g].forEach((gen,i)=>SRC.push({k:'g:'+g+':'+i,s:'수학',g,u:GEN_UNIT[g][i],gen:1,make:()=>{const r=gen();return numKind({t:'c',q:r.q,a:r.a,w:r.w,e:r.e||''},'수학');}}));
+for(const [u,q,items,e] of QORD)SRC.push({k:'o:'+u+':'+items[0]+items[1],s:UNIT[u].s,g:UNIT[u].g,u,sp:1,make:()=>({t:'o',q,items,e})});
+for(const [u,q,pairs,e] of QPAIR)SRC.push({k:'m:'+u+':'+pairs[0][0],s:UNIT[u].s,g:UNIT[u].g,u,sp:1,make:()=>({t:'m',q,pairs,e})});
+for(const [u,q,a,w,e,p] of QPIC)SRC.push({k:'p:'+u+':'+q+a,s:UNIT[u].s,g:UNIT[u].g,u,sp:1,make:()=>({t:'c',q,a,w,e,p:p()})});
+for(const [u,g,id,gen] of QGEN2)SRC.push({k:'h:'+id,s:UNIT[u].s,g,u,sp:1,gen:1,make:gen});
+for(const [say,q,a,w] of QLIS)SRC.push({k:'l:'+say,s:'영어',g:0,u:'e5',sp:1,ok:canListen,make:()=>({t:'c',q,a,w,say,e:'들려준 말: '+say})});
+const SRCBY=Object.fromEntries(SRC.map(x=>[x.k,x]));
+// 수학의 숫자 답은 절반쯤 직접 입력하게 한다(보기를 봐야 풀 수 있는 문제는 빼고).
+const NUM_RE=/^([\d,]+(?:\.\d+)?|(?:\d+ )?\d+\/\d+)(?: ?(cm²|cm³|cm|m²|m³|℃|개|명|쌍|%))?$/;
+function numKind(q,s){if(s==='수학'&&NUM_RE.test(q.a)&&!/다음 중|아닌 것|가장 (큰|작은) 분수|가능성/.test(q.q)&&R()<.5)q.t='n';return q;}
+function numVal(t){t=t.replace(/,/g,'').trim();let m;if(m=/^(?:(\d+) )?(\d+)\/(\d+)$/.exec(t))return +m[3]?(+(m[1]||0))+m[2]/m[3]:NaN;return /^\d+(\.\d*)?$|^\.\d+$/.test(t)?+t:NaN;}
+// 입력한 답이 맞는지: 분수는 값이 같으면 맞고(기약분수를 물으면 약분까지), 분수를 묻는 문제에 소수를 쓰면 틀린다.
+function numOk(q,inp){const a=NUM_RE.exec(q.a)[1],v=numVal(inp);if(!isFinite(v)||Math.abs(v-numVal(a))>1e-9)return false;
+  if(a.includes('/')&&!inp.includes('/'))return false;if(!a.includes('/')&&a.includes('.')&&inp.includes('/'))return false;
+  if(/기약분수/.test(q.q)){const m=/(\d+)\/(\d+)$/.exec(inp);return !!m&&gcd(+m[1],+m[2])===1;}return true;}
+
+/* 영어 듣기: 기기 안에 있는(인터넷을 쓰지 않는) 영어 목소리만 쓴다. */
+const SP=window.speechSynthesis||null;
+function enVoice(){if(!SP)return null;const v=SP.getVoices().filter(x=>/^en[-_]?/i.test(x.lang)&&x.localService!==false);return v.find(x=>/US/i.test(x.lang))||v[0]||null;}
+if(SP)try{SP.getVoices();}catch(e){}
+function canListen(){return !AU.muted&&!!enVoice();}
+function speakEn(t,fail){const v=enVoice();if(!v){fail();return;}try{SP.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.8;let on=false;u.onstart=()=>{on=true;};u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')fail();};
+  SP.speak(u);setTimeout(()=>{if(!on&&!SP.speaking)fail();},3000);}catch(e){fail();}}
+
+/* 오답 기록: 틀린 문제를 기기에 저장하고 맞힐 때마다 1일·3일·7일 뒤에 다시 낸다. 네 번 이어 맞히면 기록에서 빠진다. */
+const GAPS=[1,3,7],today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);};
+let REC={};
+try{const v=JSON.parse(localStorage.getItem('ssb_rec')||'{}');for(const k in v)if(SRCBY[k]&&v[k]&&Number.isInteger(v[k].b)&&Number.isInteger(v[k].d))REC[k]={b:cl(v[k].b,0,GAPS.length),d:v[k].d};}catch(e){}
+function saveRec(){try{localStorage.setItem('ssb_rec',JSON.stringify(REC));}catch(e){}}
+function recUpdate(k,ok){const r=REC[k],t=today();
+  if(!ok)REC[k]={b:0,d:t};
+  else if(r&&r.d<=t){if(r.b>=GAPS.length)delete REC[k];else REC[k]={b:r.b+1,d:t+GAPS[r.b]};}
+  else return;
+  saveRec();}
+const usable=x=>!x.ok||x.ok();
+const gradeOk=g=>g===0||QS.grade===0||g===QS.grade;
+const inScope=x=>QS.subj.includes(x.s)&&gradeOk(x.g)&&!QS.off.includes(x.u);
+const recList=f=>Object.keys(REC).filter(k=>f(SRCBY[k])),dueList=f=>recList(f).filter(k=>REC[k].d<=today());
+
+// 문제 덱: 과목을 돌아가며 내고, 새 형식은 열에 넷쯤 섞는다. 지난번에 틀린 문제와 이번에 틀린 문제를 먼저 다시 낸다.
+const QZ={decks:{},order:[],si:0,count:0,log:[],retry:[],due:[],turn:0};
+const deck=list=>({list:shuffle(list),i:0});
+const draw=d=>{if(d.i>=d.list.length){shuffle(d.list);d.i=0;}return d.list[d.i++];};
 function qzBuild(){
-  QZ.decks={};QZ.si=0;QZ.count=0;QZ.log=[];QZ.retry=[];
-  for(const s of QS.subj){
-    const list=QBANK.filter(q=>q[0]===s&&(q[1]===0||QS.grade===0||q[1]===QS.grade)).map(q=>({fixed:q}));
-    if(s==='수학')for(const g of QS.grade?[QS.grade]:[5,6])for(const gen of QGEN[g])for(let i=0;i<3;i++)list.push({gen,g});
-    QZ.decks[s]={list:shuffle(list),i:0};
-  }
-  QZ.order=shuffle(QS.subj.slice());
+  QZ.decks={};QZ.si=0;QZ.count=0;QZ.log=[];QZ.retry=[];QZ.turn=0;
+  for(const s of QS.subj){const all=SRC.filter(x=>x.s===s&&inScope(x)&&usable(x)),list=[];
+    for(const x of all)if(!x.sp)for(let i=0;i<(x.gen?3:1);i++)list.push(x);
+    const sp=all.filter(x=>x.sp);if(list.length||sp.length)QZ.decks[s]={c:deck(list),sp:deck(sp)};}
+  QZ.order=shuffle(Object.keys(QZ.decks));
+  QZ.due=shuffle(dueList(inScope));
 }
-function qzMake(it){
-  if(it.gen){const r=it.gen();return {s:'수학',g:it.g,q:r.q,a:r.a,w:r.w,e:r.e||''};}
-  const q=it.fixed;return {s:q[0],g:q[1],q:q[2],a:q[3],w:[q[4],q[5],q[6]],e:q[7]||'',c:q[8]||''};
+function qzMake(x){const r=x.make(),q={...r,k:x.k,s:x.s,g:x.g,u:x.u};if(q.t==='c'){q.opts=shuffle([q.a,...q.w]);q.ans=q.opts.indexOf(q.a);}return q;}
+function qzNext(){
+  QZ.count++;
+  const i=QZ.retry.findIndex(x=>x.due<=QZ.count&&usable(SRCBY[x.k]));
+  if(i>=0)return qzMake(SRCBY[QZ.retry.splice(i,1)[0].k]);
+  // 지난번 오답은 두 문제에 하나꼴로
+  if(QZ.due.length&&(QZ.turn++%2===0||!QZ.order.length)){const j=QZ.due.findIndex(k=>usable(SRCBY[k]));if(j>=0)return qzMake(SRCBY[QZ.due.splice(j,1)[0]]);}
+  for(let n=0;n<40&&QZ.order.length;n++){const d=QZ.decks[QZ.order[QZ.si++%QZ.order.length]],useSp=d.sp.list.length&&(!d.c.list.length||R()<.4),x=draw(useSp?d.sp:d.c);
+    if(usable(x)&&(n>20||!QZ.log.slice(-3).some(l=>l.q.k===x.k)))return qzMake(x);}
+  return null;
 }
-// n지선다 문제 하나. fits(보기 배열)로 화면에 들어갈 길이인지 거른다.
-function qzNext(n,fits){
-  let last=null;
-  for(let tries=0;tries<60;tries++){
-    let item,ri2=tries<20?QZ.retry.findIndex(x=>x.due<=QZ.count):-1;
-    if(ri2>=0)item=QZ.retry[ri2].q;
-    else{const s=QZ.order[QZ.si++%QZ.order.length],d=QZ.decks[s];if(!d||!d.list.length)continue;if(d.i>=d.list.length){shuffle(d.list);d.i=0;}item=qzMake(d.list[d.i++]);}
-    if(item.w.length<n-1)continue;
-    const opts=shuffle([item.a,...shuffle(item.w.slice()).slice(0,n-1)]),qq={...item,opts,ans:opts.indexOf(item.a)};
-    last=qq;if(fits&&!fits(opts))continue;
-    if(ri2>=0)QZ.retry.splice(ri2,1);
-    QZ.count++;return qq;
-  }
-  QZ.count++;return last;
-}
-function qzRecord(qq,choice,mode){
-  const ok=choice===qq.ans;
-  QZ.log.push({q:qq,pick:choice>=0?qq.opts[choice]:null,ok,mode,stage:G.stage});
-  if(!ok&&!qq.again)QZ.retry.push({q:{s:qq.s,g:qq.g,q:qq.q,a:qq.a,w:qq.w,e:qq.e,again:1},due:QZ.count+4});
+function qzRecord(qq,ok,mode){
+  QZ.log.push({q:qq,ok,mode,stage:G.stage});recUpdate(qq.k,ok);
+  if(!ok&&mode!=='review'){QZ.retry=QZ.retry.filter(x=>x.k!==qq.k);QZ.retry.push({k:qq.k,due:QZ.count+4});QZ.due=QZ.due.filter(k=>k!==qq.k);}
   return ok;
 }
 const qzScore=(f=()=>true)=>{const l=QZ.log.filter(x=>x.mode!=='review'&&f(x));return {ok:l.filter(x=>x.ok).length,n:l.length};};
-
 
 /* ================= 에셋 생성 ================= */
 const A={};
@@ -1540,40 +1601,71 @@ function updBoss(b){b.t++;const fr=G.dm.fr;
 /* ================= 복습 퀴즈 진행 ================= */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 웨이브 사이 복습 문제: 게임을 멈추고 문제 창을 띄운다(연출 중이면 잠깐 뒤로 미룬다).
+function quizStart(){G.quizPause=true;IN.chg=false;bC.classList.remove('on');drag.id=null;}
 function popupQuiz(){
   if(G.p.dead||G.state!=='play')return;
   if(G.cut||G.bombFx||G.quizPause){G.q.push({t:G.t+20,f:popupQuiz});return;}
-  G.quizPause=true;IN.chg=false;bC.classList.remove('on');drag.id=null;const qq=qzNext(4);
-  quizPanel(qq,'복습 문제',i=>{const ok=qzRecord(qq,i,'popup');
-    if(ok){quizReward(G.p.x+40,G.p.y);pop(W/2,120,'정답!','#9dffb0',22);}else{G.mult=1;pop(W/2,120,'아쉬워요…','#ff9a8a',18);}
+  const qq=qzNext();if(!qq)return;quizStart();
+  quizPanel(qq,'복습 문제',ok=>{qzRecord(qq,ok,'popup');
+    if(ok){quizReward(G.p.x+40,G.p.y);pop(W/2,120,'정답!','#9dffb0',22);}else{pop(W/2,120,'아쉬워요…','#ff9a8a',18);return quizPenalty();}
   },{close:resumeQuiz});}
 function resumeQuiz(){hideOv();G.quizPause=false;G.p.inv=Math.max(G.p.inv,90);}
 function quizReward(x,y){const p=G.p;coins(x,y,14);G.mult=Math.min(10,G.mult+.5);G.maxMult=Math.max(G.maxMult,G.mult);addScore(3000,x,y-14);
   if(p.pow<4){p.pow++;pop(p.x,p.y-22,'영력 상승!','#8affff');}
   else if(p.bombs<5){p.bombs++;pop(p.x,p.y-22,BOMB_NAME+' +1','#ff9a8a');}
   else if(p.hp<p.max){p.hp++;pop(p.x,p.y-22,'기력 회복','#ff8aa8');}}
-// 멈춤 퀴즈 패널(보스전·오답 다시 풀기 공용)
-function quizPanel(qq,title,onAnswer,opt={}){
-  const col=SUBJ_COLOR[qq.s]||'#fff';
-  showOv(`<div class="pan quiz"><span class="qtag" style="--c:${col}">${qq.s}${qq.g?' · '+qq.g+'학년':''}</span><h3 class="qh">${esc(title)}</h3>
-  <p class="qq">${esc(qq.q)}</p><div class="qopts">${qq.opts.map((o,i)=>`<button class="mb qo" data-i="${i}" data-keys="Digit${i+1} Numpad${i+1}"><span class="qn">${i+1}</span>${esc(o)}</button>`).join('')}</div>
-  <p class="qfb qhint" id="qfb">답을 고른 뒤 확인을 눌러요.</p><div class="row"><button class="mb" id="qok" disabled>확인</button><button class="mb" id="qc" hidden>${opt.next||'계속'}</button></div></div>`);
-  const bs=[...ov.querySelectorAll('.qo')],qok=document.getElementById('qok'),qc=document.getElementById('qc');let done=false,pick=-1;
-  bs.forEach(el=>el.onclick=()=>{if(done)return;pick=+el.dataset.i;bs.forEach(b=>b.classList.toggle('pick',b===el));qok.disabled=false;qok.dataset.keys=K_OK;});
-  qok.onclick=()=>{if(done||pick<0)return;done=true;const i=pick,ok=i===qq.ans;qok.hidden=true;qok.removeAttribute('data-keys');
-    bs.forEach((b,j)=>{b.disabled=true;b.removeAttribute('data-keys');if(j===qq.ans)b.classList.add('right');else if(j===i)b.classList.add('wrong');});
-    const fb=document.getElementById('qfb');fb.classList.remove('qhint');fb.innerHTML=(ok?'<b class="ok">정답!</b> ':'<b class="ng">아쉬워요.</b> 정답은 「'+esc(qq.a)+'」')+(qq.e?'<br><small>'+esc(qq.e)+'</small>':'');
-    sfx(ok?'right':'wrong');onAnswer(i,ok);
-    qc.hidden=false;qc.dataset.keys=K_OK;qc.onclick=()=>opt.close?opt.close(ok):hideOv();qc.focus({preventScroll:true});
-  };}
-function bossQuiz(b){G.quizPause=true;IN.chg=false;bC.classList.remove('on');drag.id=null;const qq=qzNext(4);
-  quizPanel(qq,STG[G.stage].boss+'의 수수께끼',i=>{
-    const ok=qzRecord(qq,i,'boss');
+// 틀리면 영력이 한 단계 내려가고, 이미 1단계면 사신오의를 하나 잃는다(둘 다 없으면 엽전 배율만 초기화).
+function quizPenalty(){const p=G.p;G.mult=1;
+  if(p.pow>1){p.pow--;pop(p.x,p.y-22,'영력 하락','#ff9a8a');return '영력이 한 단계 내려갔어요.';}
+  if(p.bombs>0){p.bombs--;pop(p.x,p.y-22,BOMB_NAME+' −1','#ff9a8a');return BOMB_NAME+' 하나를 잃었어요.';}
+  return '엽전 배율이 처음으로 돌아갔어요.';}
+function bossQuiz(b){const qq=qzNext();if(!qq)return;quizStart();
+  quizPanel(qq,STG[G.stage].boss+'의 수수께끼',ok=>{qzRecord(qq,ok,'boss');
     if(ok){const t=b.parts.find(q=>!q.core&&!q.dead)||b.parts.find(q=>q.core&&!q.dead);
       if(t){const dmg=b.max*.07;t.hp=Math.max(.5,t.hp-dmg);t.fl=14;boom(t.wx,t.wy,2.2,'#fff27a');coins(t.wx,t.wy,16);if(t.hp<=.5)dmgPart(b,t,50);}
       addScore(5000,W/2,170);pop(W/2,150,'정답 일격!','#fff27a',24);G.flash=12;G.shake=12;}
-    else pop(W/2,150,'아쉬워요…','#ff9a8a',18);
+    else{pop(W/2,150,'아쉬워요…','#ff9a8a',18);return quizPenalty();}
   },{close:resumeQuiz});}
+/* 멈춤 퀴즈 패널(복습·보스전·오답 다시 풀기 공용). onAnswer(맞았는지)가 돌려주는 글은 풀이 아래에 덧붙인다.
+   형식마다 body(HTML)·setup(동작, 답이 갖춰지면 ready(true))·check(맞았는지, 정답 글)를 만든다. */
+const QT={
+ c:qq=>({body:`<div class="qopts">${qq.opts.map((o,i)=>`<button class="mb qo" data-i="${i}" data-keys="Digit${i+1} Numpad${i+1}"><span class="qn">${i+1}</span>${esc(o)}</button>`).join('')}</div>`,hint:'답을 고른 뒤 확인을 눌러요.',
+  setup(el,ready){let pick=-1;const bs=[...el.querySelectorAll('.qo')];bs.forEach(b=>b.onclick=()=>{pick=+b.dataset.i;bs.forEach(x=>x.classList.toggle('pick',x===b));ready(true);});
+   return ()=>{bs.forEach((b,j)=>{if(j===qq.ans)b.classList.add('right');else if(j===pick)b.classList.add('wrong');});return {ok:pick===qq.ans,ans:qq.a};};}}),
+ n:qq=>{const m=NUM_RE.exec(qq.a),frac=m[1].includes('/');return {body:`<div class="qnum"><div class="qin"><output id="qin"></output><span>${m[2]||''}</span></div><div class="qpad">${[7,8,9,'지움',4,5,6,'.',1,2,3,'/',0].map(k=>`<button class="mb" data-n="${k}" data-keys="${k==='지움'?'Backspace Delete':k==='.'?'Period NumpadDecimal':k==='/'?'Slash NumpadDivide':'Digit'+k+' Numpad'+k}">${k}</button>`).join('')}</div></div>`,
+  hint:frac||/ [÷×+−] /.test(qq.q)&&qq.q.includes('/')?'답을 쓰고 확인을 눌러요. 분수는 2/3처럼, 대분수는 가분수로 써요.':'답을 쓰고 확인을 눌러요.',
+  setup(el,ready){let t='';const out=el.querySelector('#qin');el.querySelectorAll('.qpad .mb').forEach(b=>b.onclick=()=>{const k=b.dataset.n;
+     if(k==='지움')t=t.slice(0,-1);else if(t.length<9&&!((k==='.'||k==='/')&&(!t||/[./]/.test(t))))t+=k;out.textContent=t;ready(isFinite(numVal(t)));});
+   return ()=>{const ok=numOk(qq,t);out.parentNode.classList.add(ok?'right':'wrong');return {ok,ans:qq.a};};}};},
+ o:qq=>{const it=shuffle(qq.items.map((t,i)=>({t,i})));return {body:`<div class="qopts qord">${it.map((x,j)=>`<button class="mb qo" data-j="${j}" data-keys="Digit${j+1} Numpad${j+1}"><span class="qn"></span>${esc(x.t)}</button>`).join('')}</div>`,hint:'차례대로 눌러요. 다시 누르면 빠져요.',
+  setup(el,ready){let sel=[];const bs=[...el.querySelectorAll('.qo')],show=()=>{bs.forEach((b,j)=>{const k=sel.indexOf(j);b.classList.toggle('pick',k>=0);b.firstChild.textContent=k>=0?k+1:'';});ready(sel.length===it.length);};
+   bs.forEach((b,j)=>b.onclick=()=>{const k=sel.indexOf(j);if(k>=0)sel.splice(k,1);else sel.push(j);show();});
+   return ()=>{const ok=sel.every((j,k)=>it[j].i===k);sel.forEach((j,k)=>bs[j].classList.add(it[j].i===k?'right':'wrong'));return {ok,ans:qq.items.join(' → ')};};}};},
+ m:qq=>{const n=qq.pairs.length,L=shuffle([...qq.pairs.keys()]);let Rr;do{Rr=shuffle([...qq.pairs.keys()]);}while(n>1&&Rr.every((v,i)=>v===L[i])&&R()<.9);
+  return {body:`<div class="qpair">${L.map((a,j)=>`<button class="mb qo l" data-j="${j}"><span class="qn"></span>${esc(qq.pairs[a][0])}</button><button class="mb qo r" data-j="${j}"><span class="qn"></span>${esc(qq.pairs[Rr[j]][1])}</button>`).join('')}</div>`,hint:'왼쪽을 누르고 알맞은 오른쪽을 눌러요.',
+  setup(el,ready){const ls=[...el.querySelectorAll('.l')],rs=[...el.querySelectorAll('.r')],map=Array(n).fill(-1);let cur=0;
+   const show=()=>{ls.forEach((b,j)=>{b.classList.toggle('cur',j===cur);b.classList.toggle('pick',map[j]>=0);b.firstChild.textContent=j+1;b.dataset.keys='';});
+     rs.forEach((b,j)=>{const k=map.indexOf(j);b.classList.toggle('pick',k>=0);b.firstChild.textContent=k>=0?k+1:'';b.dataset.keys='Digit'+(j+1)+' Numpad'+(j+1);});ready(map.every(v=>v>=0));};
+   ls.forEach((b,j)=>b.onclick=()=>{cur=j;map[j]=-1;show();});
+   rs.forEach((b,j)=>b.onclick=()=>{const k=map.indexOf(j);if(k>=0)map[k]=-1;if(cur<0)cur=map.indexOf(-1);if(cur<0)return;map[cur]=j;cur=map.indexOf(-1);show();});
+   show();
+   return ()=>{let ok=true;ls.forEach((b,j)=>{const g=Rr[map[j]]===L[j];if(!g)ok=false;b.classList.remove('cur');b.classList.add(g?'right':'wrong');rs[map[j]].classList.add(g?'right':'wrong');});return {ok,ans:qq.pairs.map(p=>p[0]+' – '+p[1]).join(', ')};};}};},
+};
+function quizPanel(qq,title,onAnswer,opt={}){
+  const col=SUBJ_COLOR[qq.s]||'#fff',K=QT[qq.t](qq),unit=UNIT[qq.u];
+  const say=qq.say?`<div class="qsay"><button class="mb alt" id="qsay" data-keys="KeyR"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>다시 듣기</button><span id="qtxt"></span></div>`:'';
+  showOv(`<div class="pan quiz${qq.p?' haspic':''}"><span class="qtag" style="--c:${col}">${qq.s}${qq.g?' · '+qq.g+'학년':''}</span><h3 class="qh">${esc(title)}</h3>${unit?`<span class="qunit">${esc(unit.n)}</span>`:''}
+  <p class="qq">${esc(qq.q)}</p><div class="qbody">${qq.p?`<div class="qpic">${qq.p}</div>`:''}<div class="qmain">${say}${K.body}</div></div>
+  <p class="qfb qhint" id="qfb">${K.hint}</p><div class="row"><button class="mb" id="qok" disabled>확인</button><button class="mb" id="qc" hidden>${opt.next||'계속'}</button></div></div>`);
+  const el=ov.querySelector('.qmain'),qok=document.getElementById('qok'),qc=document.getElementById('qc');let done=false,can=false;
+  const check=K.setup(el,v=>{can=v;qok.disabled=!v;if(v)qok.dataset.keys=K_OK;else qok.removeAttribute('data-keys');});
+  if(qq.say){const fail=()=>{const t=document.getElementById('qtxt');if(t&&!done)t.textContent='소리를 낼 수 없어 글로 보여요: '+qq.say;},go=()=>speakEn(qq.say,fail);document.getElementById('qsay').onclick=go;go();}
+  qok.onclick=()=>{if(done||!can)return;done=true;const r=check(),ok=r.ok;ov.firstElementChild.classList.add('done');qok.hidden=true;qok.removeAttribute('data-keys');
+    el.querySelectorAll('button:not(#qsay)').forEach(b=>{b.disabled=true;b.removeAttribute('data-keys');});
+    sfx(ok?'right':'wrong');const more=onAnswer(ok);
+    const fb=document.getElementById('qfb');fb.classList.remove('qhint');fb.innerHTML=(ok?'<b class="ok">정답!</b> ':'<b class="ng">아쉬워요.</b> 정답은 「'+esc(r.ans)+'」')+(qq.e?'<br><small>'+esc(qq.e)+'</small>':'')+(more?'<br><small class="ng">'+esc(more)+'</small>':'');
+    qc.hidden=false;qc.dataset.keys=K_OK;qc.onclick=()=>{if(SP&&qq.say)SP.cancel();opt.close?opt.close(ok):hideOv();};qc.focus({preventScroll:true});qc.scrollIntoView({block:'nearest'});
+  };}
 /* ================= 업데이트 ================= */
 function update(){
   if(G.state!='play'||G.paused||G.quizPause)return;
@@ -1968,27 +2060,43 @@ function drawHUD(){const p=G.p,ch=CH[p.ch];
   if(G.paused){X.fillStyle='rgba(0,0,0,.5)';X.fillRect(0,0,W,H);}
 }
 /* ================= UI / 오버레이 ================= */
-function qCount(){let n=0;for(const s of QS.subj)n+=QBANK.filter(q=>q[0]===s&&(q[1]===0||QS.grade===0||q[1]===QS.grade)).length;return n;}
+function qCount(f=()=>true){return SRC.filter(x=>inScope(x)&&usable(x)&&f(x)).length;}
+const unitsIn=s=>UNITS.filter(u=>u.s===s&&gradeOk(u.g));
 function studyScreen(){G.state='study';showUI();
-  const n=qCount(),has=QS.subj.length>0;
-  showOv(`<div class="pan"><h2>복습 범위</h2><p>공부할 학년과 과목을 골라 주세요.</p>
+  const n=qCount(),due=dueList(inScope).length,all=QS.subj.flatMap(unitsIn),on=all.filter(u=>!QS.off.includes(u.id)).length;
+  showOv(`<div class="pan"><h2>복습 범위</h2><p>공부할 학년과 과목, 단원을 골라 주세요.</p>
   <div class="row"><div class="seg">${GRADES.map(g=>`<button data-g="${g.g}" class="${QS.grade===g.g?'sel':''}">${g.n}</button>`).join('')}</div></div>
   <div class="row chips">${SUBJ.map((t,i)=>`<button class="chip${QS.subj.includes(t)?' on':''}" data-s="${t}" style="--c:${SUBJ_COLOR[t]}"><span class="qn">${i+1}</span>${t}</button>`).join('')}</div>
-  ${has?'':'<p class="keys">과목을 하나 이상 골라 주세요.</p>'}
-  <div class="row"><button class="mb alt" id="back" data-keys="Escape Backspace">돌아가기</button><button class="mb" id="go" data-keys="${K_OK}"${has?'':' disabled'}>출격</button></div></div>`);
+  <div class="row"><button class="mb alt" id="un" data-keys="KeyU"${QS.subj.length?'':' disabled'}>단원 고르기 ${on===all.length?'(전체)':`(${on} / ${all.length})`}${kb('U')}</button></div>
+  <p class="note">${!QS.subj.length?'과목을 하나 이상 골라 주세요.':!n?'고른 범위에 낼 문제가 없어요. 단원을 더 골라 주세요.':due?`지난번에 틀려서 오늘 다시 풀 문제 <b class="due">${due}개</b>를 먼저 섞어 내요.`:'지난번에 틀린 문제 가운데 오늘 다시 풀 문제는 없어요.'}</p>
+  <div class="row"><button class="mb alt" id="back" data-keys="Escape Backspace">돌아가기</button><button class="mb" id="go" data-keys="${K_OK}"${n?'':' disabled'}>출격</button></div></div>`);
   ov.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{QS.grade=+el.dataset.g;saveQS();studyScreen();});
   ov.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>toggleSubj(el.dataset.s));
+  document.getElementById('un').onclick=()=>unitScreen();
   document.getElementById('back').onclick=selectScreen;
-  document.getElementById('go').onclick=()=>{if(!QS.subj.length)return;auInit();newRun();};}
+  document.getElementById('go').onclick=()=>{if(!qCount())return;auInit();newRun();};}
 function toggleSubj(t){QS.subj=QS.subj.includes(t)?QS.subj.filter(x=>x!==t):SUBJ.filter(x=>x===t||QS.subj.includes(x));saveQS();studyScreen();}
 function stepGrade(d){const i=GRADES.findIndex(g=>g.g===QS.grade);QS.grade=GRADES[(i+d+GRADES.length)%GRADES.length].g;saveQS();studyScreen();}
+// 단원 고르기: 과목 탭 아래에 단원 칩. 틀린 문제가 남은 단원은 개수를 함께 보여 준다.
+function unitScreen(tab){G.state='units';if(!QS.subj.includes(tab))tab=QS.subj[0];G.unitTab=tab;showUI();
+  const us=unitsIn(tab),off=u=>QS.off.includes(u.id),allOn=us.every(u=>!off(u)),wrong=u=>recList(x=>x.u===u.id).length;
+  showOv(`<div class="pan"><h2>단원 고르기</h2>
+  <div class="row"><div class="seg">${QS.subj.map(t=>`<button data-t="${t}" class="${t===tab?'sel':''}">${t}</button>`).join('')}</div><button class="mb alt small" id="all" data-keys="KeyA">${allOn?'모두 빼기':'모두 고르기'}${kb('A')}</button></div>
+  <div class="units" style="--c:${SUBJ_COLOR[tab]}">${us.map((u,i)=>`<button class="chip${off(u)?'':' on'}" aria-pressed="${!off(u)}" data-u="${u.id}" style="--c:${SUBJ_COLOR[tab]}"${i<9?` data-keys="Digit${i+1} Numpad${i+1}"`:''}>${QS.grade||!u.g?'':`<small>${u.g}학년</small> `}${esc(u.n)}${wrong(u)?`<b class="wr">틀림 ${wrong(u)}</b>`:''}</button>`).join('')}</div>
+  <div class="row"><button class="mb alt small" id="clr"${Object.keys(REC).length?'':' disabled'}>오답 기록 지우기</button><button class="mb" id="ok" data-keys="${K_OK} Escape Backspace">다 골랐어요</button></div></div>`);
+  ov.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>unitScreen(el.dataset.t));
+  ov.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{const id=el.dataset.u;QS.off=QS.off.includes(id)?QS.off.filter(x=>x!==id):[...QS.off,id];saveQS();unitScreen(tab);});
+  document.getElementById('all').onclick=()=>{const ids=us.map(u=>u.id);QS.off=QS.off.filter(x=>!ids.includes(x));if(allOn)QS.off.push(...ids);saveQS();unitScreen(tab);};
+  const clr=document.getElementById('clr');clr.onclick=()=>{if(!clr.dataset.sure){clr.dataset.sure=1;clr.textContent='한 번 더 누르면 모두 지워요';return;}REC={};saveRec();unitScreen(tab);};
+  document.getElementById('ok').onclick=studyScreen;}
+function stepTab(d){const i=QS.subj.indexOf(G.unitTab);unitScreen(QS.subj[(i+d+QS.subj.length)%QS.subj.length]);}
 // 결과: 과목별 정답 수와 오답 노트
-function fixedLater(x){const i=QZ.log.indexOf(x);return QZ.log.some((y,j)=>j>i&&y.ok&&y.q.q===x.q.q);}
-function reviewList(){const seen=new Set();return QZ.log.filter(x=>!x.ok&&!fixedLater(x)&&!seen.has(x.q.q)&&seen.add(x.q.q)).map(x=>x.q);}
-function reviewWrong(back){const queue=reviewList().map(q=>({...q}));let total=queue.length,done=0;
-  const next=()=>{if(!queue.length){showOv(`<div class="pan"><h2>오답 정복!</h2><p>틀렸던 ${total}문제를 모두 다시 맞혔어요.</p><div class="row"><button class="mb" id="t" data-keys="${K_OK}">처음으로${kb('Enter')}</button></div></div>`);document.getElementById('t').onclick=back;return;}
-    const q=queue.shift(),opts=shuffle([q.a,...shuffle(q.w.slice()).slice(0,3)]),qq={...q,opts,ans:opts.indexOf(q.a)};
-    quizPanel(qq,`오답 다시 풀기 (${done+1}/${total})`,(i,ok)=>{if(ok){done++;QZ.log.push({q:qq,pick:qq.opts[i],ok:true,mode:'review',stage:G.stage});}else queue.push(q);},{next:'다음',close:next});};
+function fixedLater(x){const i=QZ.log.indexOf(x);return QZ.log.some((y,j)=>j>i&&y.ok&&y.q.k===x.q.k);}
+function reviewList(){const seen=new Set();return QZ.log.filter(x=>!x.ok&&!fixedLater(x)&&!seen.has(x.q.k)&&seen.add(x.q.k)).map(x=>x.q.k).filter(k=>usable(SRCBY[k]));}
+function reviewWrong(back){const queue=reviewList();let total=queue.length,done=0;
+  const next=()=>{if(!queue.length){showOv(`<div class="pan"><h2>오답 정복!</h2><p>틀렸던 ${total}문제를 모두 다시 맞혔어요. 내일 한 번 더 확인해요.</p><div class="row"><button class="mb" id="t" data-keys="${K_OK}">처음으로${kb('Enter')}</button></div></div>`);document.getElementById('t').onclick=back;return;}
+    const k=queue.shift(),qq=qzMake(SRCBY[k]);
+    quizPanel(qq,`오답 다시 풀기 (${done+1}/${total})`,ok=>{qzRecord(qq,ok,'review');if(ok)done++;else queue.push(k);},{next:'다음',close:next});};
   next();}
 // 과목별 맞힌 문제 / 나온 문제
 function resultHtml(f=()=>true){const rows=SUBJ.map(t=>({t,...qzScore(x=>x.q.s===t&&f(x))})).filter(r=>r.n),q=qzScore(f);
@@ -2174,6 +2282,7 @@ window.addEventListener('keydown',e=>{const c=e.code;IN.k[c]=true;
   if(G.state==='study'&&!e.repeat){
     if(c==='ArrowLeft'||c==='KeyA'){stepGrade(-1);return;}if(c==='ArrowRight'||c==='KeyD'){stepGrade(1);return;}
     const n=/^(?:Digit|Numpad)([1-5])$/.exec(c);if(n)toggleSubj(SUBJ[+n[1]-1]);return;}
+  if(G.state==='units'&&!e.repeat){if(c==='ArrowLeft')stepTab(-1);else if(c==='ArrowRight')stepTab(1);return;}
   if(G.state!=='play'||e.repeat||G.quizPause)return;
   if(c==='KeyX'&&!G.paused){doBomb();flashBtn(bB);}
   if(c==='KeyC')bC.classList.add('on');
@@ -2197,7 +2306,7 @@ startGame.disabled=true;
 loadCombatArt().then(ill=>{startGame.disabled=false;buildAnims(ill);}).catch(()=>{startGame.textContent='전투 그림을 열 수 없습니다';});
 showUI();requestAnimationFrame(frame);
 if(document.fonts)document.fonts.ready.then(()=>{});
-window.__G=G;window.__api={update,render,drawBG,drawAtmosphere,drawWorld,drawHUD,fit,PF,perfWatch,q:()=>({RS_CAP,LOWFX,RS}),hurt,respawn,WAVES,drawPreview,newRun,qzBuild,qzNext,studyScreen,bossQuiz,popupQuiz,QZ,QS,startStage,doBomb,selectScreen,makeBoss,IN,A,AU,sfx,bgm,AN,fr,RIG,aniFrames};
+window.__G=G;window.__api={SRC,SRCBY,REC:()=>REC,recUpdate,qzMake,quizPanel,unitScreen,quizPenalty,numOk,today,reviewWrong,update,render,drawBG,drawAtmosphere,drawWorld,drawHUD,fit,PF,perfWatch,q:()=>({RS_CAP,LOWFX,RS}),hurt,respawn,WAVES,drawPreview,newRun,qzBuild,qzNext,studyScreen,bossQuiz,popupQuiz,QZ,QS,startStage,doBomb,selectScreen,makeBoss,IN,A,AU,sfx,bgm,AN,fr,RIG,aniFrames};
 }
 </script>
 </body>
