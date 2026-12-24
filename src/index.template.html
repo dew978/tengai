@@ -21,21 +21,31 @@ html,body{margin:0;height:100%;background:#05060c;color:var(--ink);overflow:hidd
 #landscape .title-seal{font-size:clamp(10px,calc(var(--frame-height)*.027),22px)}
 #landscape #startGame{font-size:clamp(16px,calc(var(--frame-height)*.052),24px)}
 #titleScreen[hidden]{display:none}
-#story{position:fixed;inset:0;z-index:7;overflow:hidden;background:#000;cursor:pointer}
+#story{position:fixed;inset:0;z-index:7;overflow:hidden;background:#efe5d0;cursor:pointer}
 #landscape #story{position:absolute;inset:auto}
 #story[hidden]{display:none}
-#story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
-#story img.on{opacity:1;animation:storyPan 11s ease-out forwards}
-@keyframes storyPan{from{transform:scale(1.14) translate(var(--kx,0),var(--ky,0))}to{transform:scale(1.02) translate(0,0)}}
-#story::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#05060c66 0%,transparent 22%,transparent 55%,#05060ce0 100%)}
-#story .sbox{position:absolute;z-index:1;left:50%;bottom:4%;transform:translateX(-50%);width:min(92%,920px);padding:12px 18px 10px;background:linear-gradient(180deg,#0e1428d9,#0a0e1df2);border:1px solid #c49e63;border-radius:3px;box-shadow:0 0 0 3px #131420,0 10px 30px #000a;cursor:default}
-#story .stxt{margin:0 0 8px;min-height:2.9em;color:#fff4de;font:400 clamp(15px,calc(var(--frame-height)*.046),27px)/1.45 "Sasin Body","Sasin Hanja",serif;text-shadow:0 2px 4px #000}
+#story svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#story .cp{opacity:0;transform-box:fill-box;transform-origin:center}
+#story .cp.on{opacity:1;animation:cpIn .34s cubic-bezier(.2,.9,.3,1.15)}
+#story .cp.hit.on{animation:cpHit .5s ease-out}
+#story .ct{opacity:0;transform-box:fill-box;transform-origin:center}
+#story .cp.on .ct{opacity:1;animation:cpTalk .26s .28s backwards cubic-bezier(.2,.9,.3,1.5)}
+@keyframes cpIn{from{opacity:0;transform:translateY(26px) scale(.94)}}
+@keyframes cpHit{0%{opacity:0;transform:scale(1.16)}30%{opacity:1;transform:translate(-10px,7px)}48%{transform:translate(9px,-6px)}66%{transform:translate(-6px,4px)}84%{transform:translate(3px,-2px)}}
+@keyframes cpTalk{from{opacity:0;transform:scale(.55)}}
+@media (prefers-reduced-motion:reduce){#story .cp.on,#story .cp.hit.on,#story .cp.on .ct{animation:none}}
+#story .cap{font:700 34px "Sasin Body","Sasin Hanja",serif;fill:#1a1210}
+#story .say{font:700 40px "Sasin Body","Sasin Hanja",serif;fill:#120c0a;text-anchor:middle}
+#story .bang{font:400 92px "Sasin Title","Sasin Hanja","Sasin Body",serif;text-anchor:middle;paint-order:stroke;stroke:#140a08;stroke-width:16px;stroke-linejoin:round}
+#story .nam{font:400 58px "Sasin Title","Sasin Hanja","Sasin Body",serif;text-anchor:middle;paint-order:stroke;stroke:#0c0a14;stroke-width:12px;stroke-linejoin:round;fill:#fff}
+#story .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#story .srow{position:absolute;left:1.5%;right:1.5%;bottom:1.4%;height:8.4%}
 #story .srow{display:flex;align-items:center;gap:10px;justify-content:flex-end}
 #story .sdots{margin-right:auto;display:flex;gap:6px}
-#story .sdots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}
-#story .sdots i.on{background:#f5c542}
+#story .sdots i{width:9px;height:9px;border-radius:50%;background:#00000030}
+#story .sdots i.on{background:#7a1c14}
 #story .mb{min-height:38px;padding:5px 14px;font-size:15px}
-@media (max-height:420px){#story .sbox{padding:8px 12px 7px}#story .stxt{margin-bottom:5px}}
+@media (max-height:420px){#story .mb{min-height:32px;padding:2px 12px;font-size:14px}}
 #titleScreen{position:fixed;inset:0;z-index:4;display:grid;grid-template-rows:1fr auto auto;align-items:end;justify-items:center;padding:clamp(16px,4.4vh,48px) 16px;overflow:hidden;isolation:isolate;background:#111a31;text-align:center}
 #titleScreen::before,#titleScreen::after{content:"";position:absolute;inset:0;pointer-events:none}
 #titleScreen::before{z-index:-2;background:url("__TITLE_IMAGE__") center 49%/cover no-repeat}
@@ -279,9 +289,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p class="title-credit">삼대710 제작</p>
 </section>
 <section id="story" hidden aria-label="이야기">
-  <img alt=""><img alt="">
-  <div class="sbox"><p class="stxt" id="storyTxt"></p>
-    <div class="srow"><span class="sdots" id="storyDots"></span><button class="mb alt" id="storySkip" type="button">건너뛰기<kbd>Esc</kbd></button><button class="mb" id="storyNext" type="button">다음<kbd>Enter</kbd></button></div></div>
+  <svg id="storyPage" viewBox="0 0 1600 900" aria-hidden="true"></svg><p class="vh" id="storyTxt" aria-live="polite"></p>
+  <div class="srow"><span class="sdots" id="storyDots"></span><button class="mb alt" id="storySkip" type="button">건너뛰기<kbd>Esc</kbd></button><button class="mb" id="storyNext" type="button">다음<kbd>Enter</kbd></button></div>
 </section>
 </main>
 <div id="rot">휴대폰을 가로로 돌려 플레이하세요</div>
@@ -1109,7 +1118,6 @@ async function loadCombatArt(){
   A.club=sprite('club',{width:86,height:26});
   A.cseg=A.cseg.map((old,f)=>sprite('cseg',old,f));
   A.coin=A.coin.map((old,f)=>sprite('coin',old,0,[1,.7,.25,.7][f]));
-  A.eb={f:sprite('ebF',A.eb.f),b:sprite('ebB',A.eb.b),r:sprite('ebR',A.eb.r)};
   for(const k of 'PBOH')A.it[k]=sprite('it'+k,A.it[k]);
   A.dokB=sprite('dok',A.dokB);
   const damage=A.dokB.getContext('2d');
@@ -1336,8 +1344,6 @@ function buildAssets(){
   {const blank=(w,h)=>spr(w,h,()=>{});A.ice=[blank(36,32),blank(36,32)];A.oni=[blank(46,34),blank(46,34)];A.fox=blank(106,103);A.tail=blank(58,59);A.king=blank(110,97);A.fist=blank(54,44);}
   A.spirit=spr(14,14,g=>{E(g,7,7,5,5,'#8affb0');E(g,7,6,2.4,2.4,'#f0fff0');});
   A.turtle=spr(64,40,g=>{E(g,30,22,22,12,'#1d3a40');E(g,30,19,17,9,'#2c6a6a');E(g,56,20,6,4,'#3fb8a0');E(g,58,19,1,1,'#ffffff');});
-  const orb=(c1,c2)=>spr(12,12,g=>{E(g,6,6,5,5,c1);E(g,6,6,2.4,2.4,c2);});
-  A.eb={f:orb('#f39455','#fff9dc'),b:orb('#4b9fef','#fff9dc'),r:orb('#e181f4','#291b38')};
   A.it={};for(const [k,c] of [['P','#4ae0ff'],['B','#ff5a4a'],['O','#9aff7a'],['H','#ff7aa8']])A.it[k]=spr(26,26,g=>{P(g,[13,1,25,13,13,25,1,13],c);P(g,[13,5,21,13,13,21,5,13],'#0a1020');});
 
 }
@@ -1458,9 +1464,10 @@ function pop(x,y,txt,c='#ffe070',sz=11){const w=txt.length*sz*.5;G.pop.push({x:c
 const COIN_MOTION_RATE=.5;
 const COIN_MAGNET_RADIUS=130;
 function coins(x,y,n){
-  for(let i=0;i<n;i++){
-    G.co.push({x,y,vx:-rnd(1.1,2.8),vy:-rnd(2.6,4.1),t:0,f:ri(0,3)});
-  }
+  // A few pieces carry the whole amount (v each), so the reward is unchanged but the screen stays readable.
+  const m=n<=2?n:Math.min(8,Math.ceil(n/3));
+  if(n===1&&G.co.length>14){const c=G.co[G.co.length-1];if(!c.dead){c.v++;return;}}
+  for(let i=0;i<m;i++)G.co.push({x,y,vx:-rnd(1.1,2.8),vy:-rnd(2.6,4.1),t:0,f:ri(0,3),v:Math.floor(n/m)+(i<n%m?1:0)});
 }
 
 /* ================= 플레이어 ================= */
@@ -1785,7 +1792,7 @@ function update(){
       c.y+=dy/distance*pull;
     }
     const d=dist2(c.x,c.y,p.x,p.y);
-    if(!p.dead&&d<16*16){c.dead=1;G.coins++;G.stCoins++;G.mult=Math.min(10,G.mult+.04);G.maxMult=Math.max(G.maxMult,G.mult);G.coinN=G.multT<30?G.coinN+1:0;G.multT=0;gauge(.03);G.score+=Math.round(100*Math.floor(G.mult*10)/10);sfx('coin',1+Math.min(G.coinN,30)*.014);}
+    if(!p.dead&&d<16*16){c.dead=1;G.coins+=c.v;G.stCoins+=c.v;G.mult=Math.min(10,G.mult+.04*c.v);G.maxMult=Math.max(G.maxMult,G.mult);G.coinN=G.multT<30?G.coinN+1:0;G.multT=0;gauge(.03*c.v);G.score+=c.v*Math.round(100*Math.floor(G.mult*10)/10);sfx('coin',1+Math.min(G.coinN,30)*.014);}
     if(c.x<-20||c.y>H+20)c.dead=1;}
   G.multT++;if(G.multT>150&&G.mult>1)G.mult=Math.max(1,G.mult-.01);
   // 아이템
@@ -1817,7 +1824,13 @@ function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.
 // The stage strip is scaled once to the canvas height and then copied 1:1 (big source images are slow on tablets).
 const BGC={};
 function bgStrip(stage){const im=A.scenery?.[stage];if(!im)return null;const h=Math.round(H*RS);let c=BGC[stage];
-  if(!c||c.h!==h){const w=Math.round(im.width*h/im.height);c=cnv(w,h);fitDraw(c.getContext('2d'),im,0,0,w,h);c.h=h;BGC[stage]=c;}return c;}
+  if(!c||c.h!==h){const w=Math.round(im.width*h/im.height);c=cnv(w,h);const g=c.getContext('2d');fitDraw(g,im,0,0,w,h);calm(g,c,w,h);c.h=h;BGC[stage]=c;}return c;}
+// Keep the scenery behind the action: soften fine lines, take out most of the colour, then darken with night blue.
+const BG_SOFT=2.6,BG_GREY=.42,BG_DARK=.46;
+function calm(g,c,w,h){const sw=Math.max(1,Math.round(w/BG_SOFT)),sh=Math.max(1,Math.round(h/BG_SOFT)),t=cnv(sw,sh),q=t.getContext('2d');
+  q.imageSmoothingEnabled=g.imageSmoothingEnabled=true;q.imageSmoothingQuality=g.imageSmoothingQuality='high';q.drawImage(c,0,0,sw,sh);g.drawImage(t,0,0,w,h);
+  g.globalCompositeOperation='saturation';g.globalAlpha=BG_GREY;g.fillStyle='#808080';g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='source-over';g.globalAlpha=BG_DARK;g.fillStyle='#0b1230';g.fillRect(0,0,w,h);g.globalAlpha=1;}
 function drawBG(stage,scroll){
   const strip=bgStrip(stage);if(!strip)return;
   // 배경 띠는 좌우 끝이 이어지도록 만들어 두었으므로 뒤집지 않고 그대로 반복한다.
@@ -1828,10 +1841,10 @@ function drawAtmosphere(stage,scroll,time){
   if(LOWFX)return;
   const colors=['#cfe5fe','#ffb469','#ffd69c','#f2fbff','#ffe3a8'];
   X.save();
-  for(let i=0;i<24;i++){
+  for(let i=0;i<10;i++){
     const x=((i*131+scroll*.3+time*.18)%(W+24))-12;
     const y=46+((i*73)%260)+Math.sin(time*.019+i)*5;
-    X.globalAlpha=.16+.20*(.5+.5*Math.sin(time*.045+i));
+    X.globalAlpha=.10+.12*(.5+.5*Math.sin(time*.045+i));
     Rc(X,Math.round(x),Math.round(y),i%6===0?3:2,1,colors[stage]);
   }
   X.restore();
@@ -1851,7 +1864,15 @@ function render(){
   if(G.flash){X.fillStyle='rgba(255,255,255,'+(G.flash/24)+')';X.fillRect(0,0,W,H);}
   if(PF.show)txt(Math.round(PF.fps)+' fps · x'+RS.toFixed(2)+(LOWFX?' · low':''),W/2,H-8,9,'#fff','center');
 }
+const SHOT_A=.72;
+// Enemy bullets own the red-pink-violet range; nothing else on screen (coins, player shots, scenery) uses it.
+const ebDot=(ring,edge)=>{const n=96,c=cnv(n,n),g=c.getContext('2d'),m=n/2;
+  const h=g.createRadialGradient(m,m,m*.5,m,m,m);h.addColorStop(0,ring);h.addColorStop(1,ring+'00');g.globalAlpha=.55;g.fillStyle=h;g.fillRect(0,0,n,n);g.globalAlpha=1;
+  const o=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(m,m,m*r,0,TAU);g.fill();};o(.68,'#14040f');o(.58,edge);o(.50,ring);o(.31,'#ffffff');return c;};
+const EB={f:ebDot('#ff3355','#ffb0bd'),b:ebDot('#ff4fc3','#ffc4ec'),r:ebDot('#b14bff','#e2c2ff')};
 function drawWorld(){const p=G.p;
+  // 엽전은 맨 뒤에 흐리게 그려 적탄을 가리지 않는다
+  X.globalAlpha=.6;for(const c of G.co)ds(A.coin[((c.t>>2)+c.f)&3],c.x,c.y,1.15);X.globalAlpha=1;
   // 적
   for(const e of G.en){const im=fr(e.type,G.t,e.id),ex=e.x+(e.kx||0);if(e.gold){X.globalCompositeOperation='lighter';dg(A.gF,ex,e.y,58+Math.sin(G.t*.2+e.id)*6);X.globalCompositeOperation='source-over';}
     if(e.fl){X.globalAlpha=.6;}ds(im,ex,e.y,2);X.globalAlpha=1;
@@ -1862,8 +1883,6 @@ function drawWorld(){const p=G.p;
   for(const it of G.it){const c={P:'#4ae0ff',B:'#ff5a4a',O:'#9aff7a',H:'#ff7aa8'}[it.k],g={P:'力',B:'奧',O:'護',H:'命'}[it.k];
     X.globalCompositeOperation='lighter';X.globalAlpha=.4+Math.sin(it.t*.2)*.2;dg(A.gB,it.x,it.y,40);X.globalAlpha=1;X.globalCompositeOperation='source-over';
     ds(A.it[it.k],it.x,it.y,1);txt(g,it.x,it.y+1,12,c,'center','"Sasin Hanja",serif','#000',2.5);}
-  // 엽전
-  for(const c of G.co)ds(A.coin[((c.t>>2)+c.f)&3],c.x,c.y,1.6);
   // 플레이어
   if(!p.dead){
     if(p.sk>0&&A.seal&&A.seal[p.ch]){const k=Math.min(1,(SPK.len-p.sk)/8),out=Math.min(1,p.sk/20),d=96*(.8+.2*k);
@@ -1879,7 +1898,7 @@ function drawWorld(){const p=G.p;
       const want=cl((110-Math.sqrt(nd))/60,0,1);p.hbA=(p.hbA||0)+(want-(p.hbA||0))*.2;
       if(p.hbA>.02&&A.core){X.globalAlpha=p.hbA;X.globalCompositeOperation='lighter';dg(A.gR,p.x,p.y,16);X.globalCompositeOperation='source-over';dg(A.core,p.x,p.y,12);X.globalAlpha=1;}}}
   // 샷
-  X.globalCompositeOperation='lighter';
+  X.globalCompositeOperation='lighter';X.globalAlpha=SHOT_A*.6;
   for(const s of LOWFX?[]:G.sh){
     if(G.fv>0){dg(A.gF,s.x-6,s.y,30);}
     if(s.k=='cres'){dg(A.gB,s.x,s.y,26);}
@@ -1890,9 +1909,9 @@ function drawWorld(){const p=G.p;
     if(s.k=='rain'){dg(A.gW,s.x,s.y,30);}
     if(s.k=='wat'){dg(A.gT,s.x,s.y,20*(s.sc||1));}
     if(s.k=='vort'){dg(A.gT,s.x,s.y,96+Math.sin(s.t*.3)*10);}
-    if(s.k=='beam'){const a=s.l/34;X.fillStyle='rgba(140,255,200,'+(.6*a)+')';X.fillRect(s.x,s.y-12,W,24);X.fillStyle='rgba(255,255,255,'+a+')';X.fillRect(s.x,s.y-4,W,8);}}
-  X.globalCompositeOperation='source-over';
-  for(const s of G.sh){
+    if(s.k=='beam'){X.globalAlpha=1;const a=s.l/34;X.fillStyle='rgba(140,255,200,'+(.6*a)+')';X.fillRect(s.x,s.y-12,W,24);X.fillStyle='rgba(255,255,255,'+a+')';X.fillRect(s.x,s.y-4,W,8);X.globalAlpha=SHOT_A*.6;}}
+  X.globalAlpha=1;X.globalCompositeOperation='source-over';
+  for(const s of G.sh){X.globalAlpha=SHOT_A;
     if(s.k=='cres')ds(A.cres,s.x,s.y,1.4);
     if(s.k=='big'){ds(A.cres,s.x,s.y,4.6);}
     if(s.k=='tal'||s.k=='bigtal'){X.save();X.translate(s.x,s.y);X.rotate(Math.atan2(s.vy,s.vx));const sc=s.k=='bigtal'?2.4:1.6;X.drawImage(A.tal,-6*sc,-4*sc,12*sc,8*sc);X.restore();}
@@ -1900,6 +1919,7 @@ function drawWorld(){const p=G.p;
     if(s.k=='wat'){const sc=s.sc||1;X.save();X.translate(s.x,s.y);X.rotate(Math.atan2(s.vy,s.vx));X.drawImage(A.water,-12*sc,-6.5*sc,24*sc,13*sc);X.restore();}
     if(s.k=='vort'){X.save();X.translate(s.x,s.y);for(let i=0;i<3;i++){X.save();X.rotate(s.t*.18+i*TAU/3);X.globalAlpha=.85;X.drawImage(A.water,-4,-26,40,22);X.restore();}
       X.globalAlpha=1;X.restore();}}
+  X.globalAlpha=1;
   // 폭탄 연출
   if(G.bombFx)drawBomb();
   // 파티클
@@ -1914,16 +1934,9 @@ function drawWorld(){const p=G.p;
     if(q.k=='o'){X.globalAlpha=a*.8;X.strokeStyle='#ffe0a0';X.lineWidth=3*a;X.beginPath();X.arc(q.x,q.y,q.s*(1-a)+4,0,TAU);X.stroke();}
     if(q.k=='k'){X.globalAlpha=a;dg(A.gW,q.x,q.y,7*a+3);X.fillStyle=q.c;X.beginPath();X.arc(q.x,q.y,1.2+a*.6,0,TAU);X.fill();}}
   X.globalAlpha=1;
-  // 적탄
-  for(const b of G.eb){const g2=b.k=='b'?A.gB:b.k=='r'?A.gP:A.gF;
-    if(b.k=='f'){dg(g2,b.x-b.vx*2,b.y-b.vy*2,14);}
-    dg(g2,b.x,b.y,b.k=='r'?22:20);}
+  // 적탄: 언제나 맨 위. 검은 테 → 진한 색 고리 → 흰 속으로, 어떤 배경에서도 보인다.
   X.globalCompositeOperation='source-over';
-  for(const b of G.eb){
-    const im=A.eb[b.k]||A.eb.f,s=b.k=='r'?15:13;
-    if(b.k=='r'){X.save();X.translate(b.x,b.y);X.rotate(b.t*.15);X.drawImage(im,-s/2,-s/2,s,s);X.restore();}
-    else X.drawImage(im,b.x-s/2,b.y-s/2,s,s);
-  }
+  for(const b of G.eb)dg(EB[b.k]||EB.f,b.x,b.y,b.k=='r'?25:23);
   // 팝업
   for(const q of G.pop){X.globalAlpha=Math.min(1,q.l/15);txt(q.txt,q.x,q.y,q.sz,q.c,'center',HF);X.globalAlpha=1;}
 }
@@ -2235,34 +2248,51 @@ function drawPreview(){
     if(q.k==='wat')g.drawImage(A.water,-8,-4.5,16,9);
     g.restore();}
 }
-// 이야기 컷신: 그림은 천천히 움직이고 글은 한 글자씩 나온다. 클릭·Enter 다음, Esc 건너뛰기.
-const SCENES=[
- {k:'story1',kx:'-3%',ky:'2%',t:'달이 가장 밝은 밤, 조선의 하늘은 고요했다.'},
- {k:'story2',kx:'2%',ky:'-3%',t:'그때, 흑철 요괴군의 하늘배들이 구름을 찢고 내려왔다.'},
- {k:'story3',kx:'0%',ky:'3%',t:'그들의 목표는 달 — 달빛을 삼켜 세상을 영원한 밤에 가두려 한다.'},
- {k:'story4',kx:'3%',ky:'1%',t:'사방을 지키는 네 신수, 청룡·주작·백호·현무가 네 수호자에게 힘을 나누어 주었다.'},
- {k:'story5',kx:'-2%',ky:'-2%',t:'요괴는 지혜의 빛에 약하다. 배운 것을 떠올려 정답을 맞힐 때마다 사신의 힘이 깨어난다. 마지막 비행이 시작된다!'},
+// 이야기: 만화 네 쪽. 컷이 하나씩 저절로 나타나고, 클릭·Enter는 다음 컷(다 나오면 다음 쪽), Esc는 건너뛰기.
+// 좌표는 1600×900 쪽 기준. p 컷 모양, im [그림, x, y, 너비], cap 해설 [글, x, y], say 말풍선 [글, x, y, 꼬리x, 꼬리y, 외침], bang 효과 글자 [글, x, y, 기울기, 색, 크기], nam 이름.
+const PAGES=[
+ [{p:'24,24 1576,24 1576,392 24,440',im:['story1',24,6,1552],cap:['달이 가장 밝은 밤, 조선의 하늘은 고요했다.',52,52]},
+  {p:'24,460 650,441 570,800 24,800',im:['comic1',14,428,640],say:['어머니,\n하늘이 이상해요!',330,770,262,655]},
+  {p:'670,440 1576,412 1576,800 590,800',im:['story2',560,405,1040],hit:1,au:'big',bang:['쿠구구궁!',1290,560,-8,'#ffd23f'],cap:['흑철 요괴군이 구름을 찢고 내려왔다!',900,728]}],
+ [{p:'24,24 700,24 600,800 24,800',im:['comic2',5,-60,710],hit:1,au:'warn',say:['달빛은 이제\n내 것이다!',205,120,320,345,1]},
+  {p:'720,24 1576,24 1576,384 673,384',im:['story3',640,6,960],hit:1,au:'boom',bang:['콰지직!',1010,330,-7,'#ffffff']},
+  {p:'670,404 1576,404 1576,800 620,800',im:['comic3',610,404,980],cap:['마을의 불빛이 하나둘 꺼졌다.\n이대로면 밤이 영원히 끝나지 않는다.',690,690]}],
+ [{p:'24,24 404,24 364,392 24,392',im:['story4',24,-2,1572],nam:['백호',190,360],au:'item',cap:['네 신수가 깨어났다!',38,40]},
+  {p:'424,24 792,24 752,392 384,392',im:['story4',-738,24,1530],nam:['청룡',570,360],au:'item'},
+  {p:'812,24 1180,24 1140,392 772,392',im:['story4',52,20,1440],nam:['주작',960,360],au:'item'},
+  {p:'1200,24 1576,24 1576,392 1160,392',im:['story4',730,17,1721],nam:['현무',1370,360],au:'item'},
+  {p:'24,412 1576,412 1576,800 24,800',im:['story4',-315,-16,2140],hit:1,au:'rel',say:['우리가\n달을 되찾자!',1420,500,1290,590]}],
+ [{p:'24,24 600,24 520,800 24,800',im:['comic4',-40,24,690],au:'right',say:['요괴는 지혜의\n빛에 약해!',272,722,290,560]},
+  {p:'620,24 1576,24 1576,330 588,330',im:['comic5',588,-60,990],hit:1,au:'boom',bang:['번쩍!',760,150,-10,'#ffe45c'],say:['으악, 눈부셔!',1360,272,1215,200,1]},
+  {p:'586,350 1576,350 1576,800 540,800',im:['story5',540,350,1050],cap:['정답을 맞힐 때마다 사신의 힘이 깨어난다.',572,724],bang:['출격!',1400,690,-6,'#ffd23f'],au:'big'}],
 ];
-const storyEl=document.getElementById('story'),storyImgs=[...storyEl.querySelectorAll('img')],storyTxt=document.getElementById('storyTxt'),storyNextBtn=document.getElementById('storyNext');
+const storyEl=document.getElementById('story'),storySvg=document.getElementById('storyPage'),storyTxt=document.getElementById('storyTxt'),storyNextBtn=document.getElementById('storyNext');
+function comicText(t,x,y,lh,cls,st=''){return t.split('\n').map((l,i)=>'<text class="'+cls+'" x="'+x+'" y="'+(y+i*lh)+'"'+st+'>'+l+'</text>').join('');}
+const comicWide=(t,sz)=>Math.max(...t.split('\n').map(l=>[...l].reduce((a,c)=>a+(c===' '?.3:/[.,!?]/.test(c)?.34:.93),0)))*sz;
+function comicPanel(c,n){const id='cp'+n,[k,x,y,w]=c.im;let h='<clipPath id="'+id+'"><polygon points="'+c.p+'"/></clipPath><g clip-path="url(#'+id+')"><image href="'+(COMBAT_IMAGES[k]||'')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+w*2+'" preserveAspectRatio="xMidYMin meet"/></g><polygon points="'+c.p+'" fill="none" stroke="#120c0a" stroke-width="9" stroke-linejoin="round"/>';
+  if(c.nam)h+=comicText(...c.nam,0,'nam');
+  if(c.cap){const [t,cx,cy]=c.cap,L=t.split('\n').length;h+='<g class="ct"><rect x="'+cx+'" y="'+cy+'" width="'+(comicWide(t,34)+40)+'" height="'+(L*44+20)+'" fill="#fff8e6" stroke="#120c0a" stroke-width="5"/>'+comicText(t,cx+20,cy+43,44,'cap')+'</g>';}
+  if(c.say){const [t,cx,cy,tx,ty,loud]=c.say,L=t.split('\n').length,rx=comicWide(t,40)*(loud?.72:.66)+24,ry=(L*24+18)*(loud?1.55:1.35),a=Math.atan2(ty-cy,tx-cx);let d='';
+    const N=loud?44:72;for(let i=0;i<N;i++){const q=i/N*TAU,near=Math.abs(Math.atan2(Math.sin(q-a),Math.cos(q-a)))<PI/N*1.01,m=loud?(i%2?1.1:.94):1;const px=near?tx:cx+Math.cos(q)*rx*m,py=near?ty:cy+Math.sin(q)*ry*m;d+=(i?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);}
+    h+='<g class="ct"><path d="'+d+'Z" fill="#fff" stroke="#120c0a" stroke-width="6" stroke-linejoin="round"/>'+comicText(t,cx,cy-(L-1)*24+14,48,'say')+'</g>';}
+  if(c.bang){const [t,cx,cy,r,col]=c.bang;h+='<g class="ct"><g transform="rotate('+r+' '+cx+' '+cy+')">'+comicText(t,cx,cy,92,'bang',' fill="'+col+'"')+'</g></g>';}
+  return '<g class="cp'+(c.hit?' hit':'')+'">'+h+'</g>';}
 function storyScene(done){
   G.state='story';showUI();storyEl.hidden=false;
-  let i=-1,cur=0,timer=null,full=false;
-  const dots=document.getElementById('storyDots');dots.innerHTML=SCENES.map(()=>'<i></i>').join('');
-  const show=n=>{i=n;const sc=SCENES[n],im=storyImgs[cur^=1],old=storyImgs[cur^1];
-    im.src=COMBAT_IMAGES[sc.k]||'';im.style.setProperty('--kx',sc.kx);im.style.setProperty('--ky',sc.ky);
-    im.classList.remove('on');void im.offsetWidth;im.classList.add('on');old.classList.remove('on');
-    [...dots.children].forEach((d,j)=>d.classList.toggle('on',j<=n));
-    storyNextBtn.firstChild.textContent=n<SCENES.length-1?'다음':'출발!';
-    clearInterval(timer);full=false;let c=0;const t=sc.t;storyTxt.textContent='';
-    timer=setInterval(()=>{c++;storyTxt.textContent=t.slice(0,c);if(c>=t.length){clearInterval(timer);full=true;}},42);};
-  const finish=()=>{clearInterval(timer);storyEl.hidden=true;G.storyNext=G.storySkip=null;storyImgs.forEach(im=>im.classList.remove('on'));done();};
-  const next=()=>{if(!full){clearInterval(timer);storyTxt.textContent=SCENES[i].t;full=true;return;}
-    if(i>=SCENES.length-1)finish();else{sfx('click');show(i+1);}};
+  let pg=-1,shown=0,timer=null;
+  const dots=document.getElementById('storyDots');dots.innerHTML=PAGES.map(()=>'<i></i>').join('');
+  const words=c=>[c.nam&&c.nam[0],c.cap&&c.cap[0],c.say&&c.say[0],c.bang&&c.bang[0]].filter(Boolean).join(' ').replace(/\n/g,' ');
+  const reveal=()=>{clearTimeout(timer);const c=PAGES[pg][shown];storySvg.children[shown++].classList.add('on');storyTxt.textContent=words(c);if(c.au)sfx(c.au);
+    if(shown<PAGES[pg].length)timer=setTimeout(reveal,c.nam?750:1100+words(c).length*65);};
+  const page=n=>{pg=n;shown=0;storySvg.innerHTML=PAGES[n].map(comicPanel).join('');[...dots.children].forEach((d,j)=>d.classList.toggle('on',j<=n));
+    storyNextBtn.firstChild.textContent=n<PAGES.length-1?'다음':'출발!';reveal();};
+  const finish=()=>{clearTimeout(timer);storyEl.hidden=true;storySvg.innerHTML='';G.storyNext=G.storySkip=null;done();};
+  const next=()=>{if(shown<PAGES[pg].length)reveal();else if(pg>=PAGES.length-1)finish();else{sfx('click');page(pg+1);}};
   G.storyNext=next;G.storySkip=finish;
-  storyEl.onclick=e=>{if(!e.target.closest('.sbox'))next();};
+  storyEl.onclick=e=>{if(!e.target.closest('button'))next();};
   storyNextBtn.onclick=e=>{e.stopPropagation();next();};
   document.getElementById('storySkip').onclick=e=>{e.stopPropagation();finish();};
-  show(0);
+  page(0);
 }
 function stageClear(){const p=G.p;if(G.stage>=STG.length-1){ending();return;}G.state='clear';BG.on=false;showUI();if(p.hp<p.max)p.hp++;saveHi();
   showOv(`<div class="pan"><h2>제${G.stage+1}막 돌파!</h2><p>점수 <b style="color:#f5c542">${G.score.toLocaleString()}</b> · 모은 엽전 ${G.stCoins.toLocaleString()}닢 · 처치 ${G.kills}</p><p>기력이 1 회복되었습니다.</p>${resultHtml(x=>x.stage===G.stage)}<div class="row"><button class="mb" id="nx" data-keys="${K_OK}">제${G.stage+2}막 「${STG[G.stage+1].name}」로${kb('Enter')}</button></div></div>`);
